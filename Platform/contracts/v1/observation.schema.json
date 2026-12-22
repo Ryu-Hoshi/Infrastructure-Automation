@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observation 1.0.0-draft.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "observationId",
+    "runId",
+    "source",
+    "sourceInstance",
+    "sourceAssetId",
+    "observedAtUtc",
+    "collectedAtUtc",
+    "name",
+    "unit",
+    "status",
+    "value",
+    "quality"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0-draft.2"
+    },
+    "observationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "sourceInstance": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "sourceAssetId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "observedAtUtc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\s\\S])"
+    },
+    "collectedAtUtc": {
+      "type": "string",
+      "pattern": "^(?!0000)[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\s\\S])"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "unavailable",
+        "error",
+        "notApplicable"
+      ]
+    },
+    "value": {
+      "type": [
+        "string",
+        "boolean",
+        "number",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]+(?![\\s\\S])"
+    },
+    "quality": {
+      "enum": [
+        "good",
+        "suspect",
+        "estimated",
+        null
+      ]
+    },
+    "reason": {
+      "enum": [
+        "noData",
+        "timeout",
+        "accessDenied",
+        "unsupported",
+        "collectionFailed"
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "ok"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "value": {
+        "not": {
+          "type": "null"
+        }
+      },
+      "quality": {
+        "type": "string"
+      },
+      "reason": false
+    }
+  },
+  "else": {
+    "required": [
+      "reason"
+    ],
+    "properties": {
+      "value": {
+        "type": "null"
+      },
+      "quality": {
+        "type": "null"
+      }
+    }
+  }
+}

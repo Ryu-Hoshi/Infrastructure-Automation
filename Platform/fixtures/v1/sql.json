@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0-draft.2",
+  "observationId": "obs-004",
+  "runId": "run-001",
+  "source": "sql",
+  "sourceInstance": "synthetic-sql-01",
+  "sourceAssetId": "synthetic-4",
+  "observedAtUtc": "2026-01-01T00:00:00Z",
+  "collectedAtUtc": "2026-01-01T00:00:05Z",
+  "name": "sessions.active",
+  "value": 12,
+  "unit": "count",
+  "status": "ok",
+  "quality": "good"
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0-draft.2",
+  "observationId": "obs-005",
+  "runId": "run-001",
+  "source": "ad",
+  "sourceInstance": "synthetic-ad-01",
+  "sourceAssetId": "synthetic-5",
+  "observedAtUtc": null,
+  "collectedAtUtc": "2026-01-01T00:00:05Z",
+  "name": "account.enabled",
+  "value": true,
+  "unit": "none",
+  "status": "ok",
+  "quality": "good"
+}

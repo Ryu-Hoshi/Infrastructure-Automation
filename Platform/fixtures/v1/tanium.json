@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0-draft.2",
+  "observationId": "obs-003",
+  "runId": "run-001",
+  "source": "tanium",
+  "sourceInstance": "synthetic-tanium-01",
+  "sourceAssetId": "synthetic-3",
+  "observedAtUtc": "2026-01-01T00:00:00Z",
+  "collectedAtUtc": "2026-01-01T00:00:05Z",
+  "name": "patch.pending",
+  "value": 3,
+  "unit": "count",
+  "status": "ok",
+  "quality": "estimated"
+}

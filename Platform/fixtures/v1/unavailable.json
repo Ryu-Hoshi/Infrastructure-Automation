@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0-draft.2",
+  "observationId": "obs-006",
+  "runId": "run-001",
+  "source": "performance",
+  "sourceInstance": "synthetic-performance-01",
+  "sourceAssetId": "synthetic-6",
+  "observedAtUtc": null,
+  "collectedAtUtc": "2026-01-01T00:00:05Z",
+  "name": "cpu.utilization",
+  "value": null,
+  "unit": "percent",
+  "status": "unavailable",
+  "quality": null,
+  "reason": "noData"
+}

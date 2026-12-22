@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0-draft.2",
+  "observationId": "obs-002",
+  "runId": "run-001",
+  "source": "vmware",
+  "sourceInstance": "synthetic-vmware-01",
+  "sourceAssetId": "synthetic-2",
+  "observedAtUtc": "2026-01-01T00:00:00Z",
+  "collectedAtUtc": "2026-01-01T00:00:05Z",
+  "name": "power.state",
+  "value": "on",
+  "unit": "none",
+  "status": "ok",
+  "quality": "suspect"
+}
