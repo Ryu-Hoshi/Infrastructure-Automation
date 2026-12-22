@@ -5,9 +5,9 @@ must preserve the standalone behavior of existing operational modules.
 
 ## Approval status
 
-P0 and P1.1 passed independent acceptance. P2 is authorized for demonstration
-and review. P3 and later work await separate approval. Keep observations in
-draft pending demonstration acceptance.
+P0, P1.1 and P2 passed independent acceptance. P3 is authorized for
+implementation and independent review. Later work requires separate approval.
+The existing contract versions remain unchanged.
 
 ## P0 — Foundation decisions
 
@@ -60,9 +60,8 @@ Follow-up backlog for review
 
 ## P3 — Storage interface and local providers
 
-Specify and implement the common storage interface, then add Memory and JSON
-providers. Apply the same public operations and contract conformance tests to
-both providers.
+The [storage interface](storage.md) defines Memory and JSON publication,
+replay, validation and retrieval. Both providers share conformance tests.
 
 **Acceptance:** unit tests use isolated Memory storage; JSON persists and
 reloads contract-valid data; both providers exhibit consistent public

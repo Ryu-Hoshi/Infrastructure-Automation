@@ -10,11 +10,13 @@ Every future adapter, import, replay, storage write and reload must run full val
 
 ## Open decisions
 
-Review draft promotion, reason vocabulary, numeric precision, unit definitions, clock skew policy, run lifecycle and canonical identity rules. Provider signatures, duplicate handling, transaction boundaries, SQL release and integration environment remain open. ADR-0001 establishes the provider boundary and integration gate.
+Review draft promotion, reason vocabulary, unit definitions, clock skew policy, run lifecycle and canonical identity rules. SQL release and integration environment remain open. ADR-0001 establishes the provider boundary and integration gate.
 
 ## Provider plan
 
-P3 will define run and observation writes and queries by source asset, observation name and UTC interval. Decide duplicate handling, ordering, time boundaries and batch atomicity before freezing signatures. Use one conformance suite for isolated Memory instances, JSON files in temporary directories and eventually SQL Server. Include reload where durable, invalid input, empty results and propagated failures.
+P3 shares one [storage interface](storage.md) across Memory and JSON. [ADR-0002](architecture-decisions/ADR-0002-local-snapshots.md) records the batch boundary. The future SQL adapter must implement the same commands, ordinal comparisons, exact measurement semantics, half-open queries and ingestion outcomes. Use a database transaction with uniqueness constraints for the complete publication and run the shared provider suite against an isolated database at the P5 gate.
+
+Future connectors could advertise supported scopes and measurements. A future MCP interface could expose discovery and analysis over authorized validated queries. Both would require separate design and access review. P3 contains neither integration.
 
 P4 will version SQL schema snapshots, ordered forward migrations and parameterized procedures together. Record applied versions and checksums, reject drift and test recovery on failure. Mock commands offline to check parameter types, values, timeouts and error propagation. Keep database types inside the adapter.
 

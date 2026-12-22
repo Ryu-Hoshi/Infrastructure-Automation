@@ -60,6 +60,38 @@ provides no evidence of retirement. Source IDs remain stable across scenarios.
 Seeds 0 and 2147483646 share the same initial generator state. Use distinct
 interior seeds when comparing CPU sequences.
 
+## P3 storage demonstration
+
+Run from the repository root. Choose an unused path for an empty store.
+The [storage interface](docs/storage.md) covers filters, numeric limits and failure handling.
+
+```powershell
+Import-Module ./Platform/src/GCHDemo.psm1
+Import-Module ./Platform/src/Storage.psm1
+$store = New-GCHDataStore -Provider Json -Path ./Platform/data/history.gch.json
+$first = Invoke-GCHPlatformDemo
+Publish-GCHCollection -Store $store -Collection $first
+@(Get-GCHObservation -Store $store).Count       # 102
+@(Get-GCHCollectionRun -Store $store).Count     # 3
+Publish-GCHCollection $store $first             # 105 skipped
+@(Get-GCHObservation $store).Count              # still 102
+$next = Invoke-GCHPlatformDemo -ReferenceUtc '2026-01-02T00:00:00Z' -Scenario EndpointUnavailable
+Publish-GCHCollection $store $next
+@(Get-GCHObservation $store).Count              # 204
+```
+
+In a fresh PowerShell session from the same directory, reopen the snapshot.
+
+```powershell
+Import-Module ./Platform/src/Storage.psm1
+$store = New-GCHDataStore Json ./Platform/data/history.gch.json
+@(Get-GCHCollectionRun $store).Count            # 6
+@(Get-GCHObservation $store).Count              # 204
+Get-GCHObservation $store -CollectionStatus partial -Status unavailable
+```
+
+For a disposable session use `$store = New-GCHDataStore Memory`. The publish and query commands stay the same.
+
 ## Offline checks
 
 Run in dedicated processes. RemoteSigned applies to each test process only.
@@ -69,6 +101,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command "Invoke-Pester 
 pwsh.exe -NoProfile -ExecutionPolicy RemoteSigned -Command "Invoke-Pester -Script ./Platform/tests -EnableExit"
 pwsh.exe -NoProfile -File ./Platform/tests/Check-Schema.ps1
 pwsh.exe -NoProfile -File ./Platform/tests/Check-Demo.ps1
+pwsh.exe -NoProfile -File ./Platform/tests/Check-Storage.ps1
 ```
 
 Both hosts use Pester 3.4.0. The suite uses legacy Should syntax and execution inside Describe. Pester 5 discovery and assertion compatibility are unverified. The independent Test-Json comparison requires PowerShell 7.6 here. Windows PowerShell 5.1 runs the same cases through the full module validator without Test-Json.
