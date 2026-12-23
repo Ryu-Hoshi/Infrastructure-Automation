@@ -92,6 +92,44 @@ Get-GCHObservation $store -CollectionStatus partial -Status unavailable
 
 For a disposable session use `$store = New-GCHDataStore Memory`. The publish and query commands stay the same.
 
+## P3.1 Infrastructure Explorer
+
+From the repository root, generate a self-contained dashboard in one command.
+
+```powershell
+Import-Module ./Platform/src/Explorer.psm1; Invoke-GCHInfrastructureReportDemo
+```
+
+Open `Platform/reports/InfrastructureExplorer.html` locally in a modern browser with JavaScript enabled. The demo uses a fresh Memory store, ten guests, seed 12345, HighCPU on January 1 and EndpointUnavailable on January 2, 2026 UTC. Expect 204 observations, six runs and seven unavailable measurements. Use the source rows to explore inventory, hover an asset ID for a preview and select it for history. Select a collection time to investigate a run. Table headings sort the displayed records.
+
+Both report commands preserve existing files by default. For repeat generation, choose a new `-Path` or explicitly replace the previous report with `-Force`. The source template `Platform/src/Explorer.html` is always protected, including with `-Force`.
+
+```powershell
+Invoke-GCHInfrastructureReportDemo -Force
+```
+
+```powershell
+$result = Invoke-GCHInfrastructureReportDemo -Quiet -AssetCount 100 -CpuThreshold 95 -Path ./Platform/reports/large.html
+$result.Path
+$result.Summary
+```
+
+To report on the existing synthetic JSON example, first check that its file exists. The storage initializer creates an empty store for a missing path.
+
+```powershell
+Import-Module ./Platform/src/Storage.psm1
+Import-Module ./Platform/src/Explorer.psm1
+$path = (Resolve-Path ./Platform/data/history.gch.json -ErrorAction Stop).Path
+$store = New-GCHDataStore -Provider Json -Path $path
+$model = Get-GCHInfrastructureReportData -Store $store
+$model.Sources
+Export-GCHInfrastructureHtmlReport -Store $store -Path ./Platform/reports/history.html
+# To replace the same report after refreshing the store
+Export-GCHInfrastructureHtmlReport -Store $store -Path ./Platform/reports/history.html -Force
+```
+
+The [report rules](docs/architecture.md#infrastructure-explorer) explain latest evidence, ambiguity, indicator counts and reliability. All evidence is embedded in the exported file. Keep reports local and use synthetic stores only.
+
 ## Offline checks
 
 Run in dedicated processes. RemoteSigned applies to each test process only.

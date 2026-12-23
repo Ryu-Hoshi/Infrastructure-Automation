@@ -8,6 +8,16 @@ Future collectors provide source records to adapters. Normalization produces ver
 
 Every future adapter, import, replay, storage write and reload must run full validation before handing data downstream. Use ConvertFrom-ObservationJson for JSON and Assert-Observation for normalized objects. Reject invalid records before persistence or analysis. Schema-only checks omit calendar semantics. Keep run metadata in a separate contract and reuse the observation provenance conventions.
 
+## Infrastructure Explorer
+
+Explorer.psm1 consumes only Get-GCHObservation and Get-GCHCollectionRun to build a reusable snapshot with Summary, Sources, Assets, Runs and Observations. Reporting adds fields to query copies. The HTML template uses a base64-encoded UTF-8 JSON payload and renders values as text nodes. Native numeric values drive charts and invariant decimal text preserves displayed precision. This local report requires JavaScript, carries its entire dataset and makes no external requests.
+
+- Identity is the case-sensitive source, instance and asset ID triple. Inventory counts include explicit unavailable outcomes. Hostnames are evidence only.
+- History spans earliest run start through latest completion. Latest means every run tied for maximum completion time within its source and instance. No older evidence fills an absence. Tied runs retain their separate evidence and run links.
+- Conflicting typed values, statuses or units for one asset, run and metric mark all affected observations ambiguous. History preserves each record. Ambiguous values receive no CPU bar or threshold or patch classification.
+- Indicator cards count observations across history and separately show latest counts. High CPU requires an ok numeric percent at or above CpuThreshold (default 90, configurable from 0 through 100). Patch indicators require ok Boolean true for the corresponding Windows flag or an explicit failed or pendingReboot patch.state value. These are illustrative indicators, never diagnoses.
+- Successful runs have status ok. Incomplete runs have incomplete coverage. Reliability groups runs by completion second and shows successful targets over observed targets, including recorded failures in the denominator. Expected population gaps remain visible in run details. Unavailable measurements are separate from failed targets.
+
 ## Open decisions
 
 Review draft promotion, reason vocabulary, unit definitions, clock skew policy, run lifecycle and canonical identity rules. SQL release and integration environment remain open. ADR-0001 establishes the provider boundary and integration gate.

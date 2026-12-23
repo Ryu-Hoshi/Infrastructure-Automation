@@ -5,8 +5,7 @@ must preserve the standalone behavior of existing operational modules.
 
 ## Approval status
 
-P0, P1.1 and P2 passed independent acceptance. P3 is authorized for
-implementation and independent review. Later work requires separate approval.
+P0 through P3.1 passed independent acceptance. Later work requires separate approval.
 The existing contract versions remain unchanged.
 
 ## P0 — Foundation decisions
@@ -66,6 +65,21 @@ replay, validation and retrieval. Both providers share conformance tests.
 **Acceptance:** unit tests use isolated Memory storage; JSON persists and
 reloads contract-valid data; both providers exhibit consistent public
 behavior. This phase does not require SQL Server.
+
+## P3.1 — Infrastructure Explorer
+
+Deliver an offline HTML dashboard backed by the public P3 queries. Verify
+source-specific inventory, historical and latest measurements, unavailable
+and ambiguous evidence, and collection investigation on both runtimes.
+
+Follow-up backlog for separate review
+
+- Assess pagination or selective retrieval for larger histories.
+- Extend browser checks beyond Chrome.
+
+Before P4, decide whether runId must remain globally unique or be scoped by
+source and sourceInstance. Specify the implications for observation references,
+replay, migrations and database keys. P3.1 preserves the accepted global key.
 
 ## P4 — SQL provider and database assets
 

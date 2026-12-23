@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GCH · Infrastructure Explorer</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#08111e;--panel:#101e30;--line:#25384f;--muted:#a0b3ca;--blue:#50dffa;--green:#53e2b0;--amber:#ffca72;--red:#ff8997}
+body{margin:0;background:radial-gradient(ellipse at 72% 0,#102741,transparent 53%),var(--bg);color:#edf5ff;font:14px/1.5 "Segoe UI",sans-serif;min-height:100vh}
+header{border-bottom:1px solid var(--line);background:#0b1727}
+.wrap,main,footer{width:min(1440px,94%);margin:auto}
+.wrap,.flex,nav,.brand,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.flex{justify-content:space-between}.wrap{padding:14px 0}.brand{font-weight:650;font-size:17px;letter-spacing:-.4px}
+svg{width:35px;height:35px}button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+button:hover,.link{color:var(--blue)}button:focus-visible,input:focus,select:focus{outline:2px solid var(--blue);outline-offset:3px}
+nav{gap:4px}nav button,.back,input,select{border-radius:7px;padding:8px 13px;color:var(--muted);font-weight:500}
+nav button.active,.back:hover,nav button:hover{background:#133149;color:var(--blue)}
+small,.muted,footer{color:var(--muted);font-size:13px} .eyebrow,th{font-weight:600;letter-spacing:1.4px;font-size:11px;text-transform:uppercase;color:var(--muted)}
+.eyebrow{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;overflow-wrap:anywhere}h2{font-size:18px;font-weight:600;margin:0 0 14px}
+.intro{margin:26px 0 20px}.grid,.split{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.split{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.panel,.card{background:linear-gradient(130deg,#132338,var(--panel));border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}
+.card{position:relative;transition:.15s;color:inherit}.card:hover{border-color:#45849d;transform:translateY(-2px);color:white}
+.card strong{font-size:34px;display:block;line-height:1.25;letter-spacing:-1px;font-weight:600}
+.arrow{float:right;color:#7694b4;font-size:17px}.card:hover .arrow{color:var(--blue)}
+.signal{display:flex;align-items:center;gap:13px;padding:15px 18px}.signal b{font-size:23px;border-left:3px solid currentColor;padding-left:14px}
+.ok,.complete{color:var(--green)}.partial,.incomplete,.warn,.unavailable{color:var(--amber)}.failed,.error,.bad{color:var(--red)}.cyan{color:var(--blue)}
+.pill{display:inline-block;padding:3px 9px;border-radius:6px;background:#ffffff0a;font-weight:600;font-size:12px;white-space:nowrap}
+.pill:before{content:'●';margin-right:6px;font-size:9px}
+.source{display:grid;width:100%;grid-template-columns:42px 1fr auto auto;align-items:center;gap:15px;padding:15px 0;border-top:1px solid var(--line)}
+.icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#193750;color:#6edfff;font-weight:bold}
+.windows{background:#183259;color:#88b8ff}.tanium{background:#283354;color:#b7a6ff}
+.source strong{font-size:16px}.source small,.card small{display:block}.right{text-align:right}
+.track{height:9px;display:flex;overflow:hidden;border-radius:4px;background:#263952;margin:7px 0 15px}
+.fill{background:var(--green)}.loss{background:var(--red)}.cpu{background:var(--blue)}.hot{background:var(--amber)}
+.panel+.panel.full,.full{margin-bottom:16px}.scroll{overflow:auto;max-height:66vh}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}td{max-width:360px;white-space:normal;overflow-wrap:anywhere;min-width:105px}
+th{background:#15273c;position:sticky;top:0;z-index:1}tbody tr:hover{background:#1a2b40}
+.tools{margin:0 0 15px}input,select{background:var(--bg);border:1px solid var(--line);max-width:100%;color:#e9f4ff}
+.link{font-weight:600;overflow-wrap:anywhere}.link:hover{text-decoration:underline}
+.tip{display:none;position:fixed;z-index:5;max-width:min(340px,90vw);padding:14px 18px;background:#203650;border:1px solid #47718e;border-radius:10px;white-space:pre-line;pointer-events:none;overflow-wrap:anywhere}
+footer{padding:14px 0 30px}.empty{padding:28px;text-align:center;color:var(--muted)}.back{border:1px solid var(--line)}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.wrap{justify-content:center}}
+@media(max-width:560px){.grid{gap:8px}.panel,.card{padding:13px}.signal{display:block}.signal b{display:block}.source{grid-template-columns:1fr auto;gap:8px}.icon{display:none}.source .pill{grid-column:1/-1;justify-self:start}nav button{padding:7px}.right{text-align:left}h1{font-size:24px}.brand{font-size:16px}}
+</style></head>
+<body><header><div class="wrap"><button class="brand" id="brand" aria-label="Home">
+<svg viewBox="0 0 36 36" fill="none" stroke="#50dffa" stroke-width="2.5" stroke-linejoin="round"><path d="M2 11 18 3 34 11 18 19Z" fill="#164b66"/><path d="M2 18 18 26 34 18"/><path d="M2 25 18 33 34 25" stroke="#479bfa"/></svg>
+GCH <span class="muted">/</span> Infrastructure Explorer</button><nav></nav><span class="eyebrow">Offline · Synthetic</span></div></header>
+<main></main><div class="tip"></div>
+<footer>GCH Infrastructure Explorer &nbsp; / &nbsp; UTC throughout · Source identities are independent · Synthetic evidence only</footer>
+<script id="payload" type="application/octet-stream">REPORT_PAYLOAD</script>
+<script>
+'use strict';
+const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(document.querySelector('#payload').textContent),c=>c.charCodeAt(0))));
+const {Observations:rows,Runs:runs,Assets:assets,Summary:s,Sources:sources}=data;
+const main=document.querySelector('main'),nav=document.querySelector('nav'),tip=document.querySelector('.tip');
+const labels=new Map([['vmware','VMware'],['windows','Windows'],['tanium','Tanium']]);
+const label=x=>labels.get(x)||x, time=x=>x?x.slice(0,-1).replace('T',' '):'Unknown';
+function el(tag,cls,...children){
+ const n=document.createElement(tag); n.className=cls;
+ for(const child of children) if(child!=null)n.append(child);
+ return n;
+}
+const div=(cls,...x)=>el('div',cls,...x), small=x=>el('small','',x), title=x=>el('h2','',x);
+function button(text,fn,cls='link'){const b=el('button',cls,text);b.onclick=fn;return b}
+const pill=x=>el('span','pill '+x,x), panel=(t,...x)=>div('panel full',title(t),...x);
+const byRun=new Map(runs.map(r=>[r.runId,r])),byAsset=new Map(assets.map(a=>[a.Key,a]));
+const historyByKey=new Map(assets.map(a=>[a.Key,[]]));
+for(const r of rows)historyByKey.get(r.AssetKey).push(r);
+const latest=a=>historyByKey.get(a.Key).filter(r=>r.Latest);
+const display=r=>(r.Ambiguous?'Ambiguous · ':'')+r.Display+(r.status==='ok'&&r.unit!=='none'?' '+(r.unit==='percent'?'%':r.unit):'');
+function metric(list,name){
+ const items=list.filter(r=>r.name===name);
+ return [...new Set(items.map(display))].join(' / ')||'No evidence';
+}
+const host=a=>metric(latest(a),'inventory.hostname');
+let stack=[],page;
+function go(fn,section=''){stack.push(page);render({fn,section})}
+function home(){stack=[];render({fn:overview,section:'Home'})}
+function render(next){
+ page=next;tip.style.display='none';main.replaceChildren();nav.replaceChildren();
+ const tabs=[['Home',home],...sources.map(x=>[label(x.Source),()=>sourcePage(x)]),['Collections',()=>collectionPage(runs)]];
+ for(const [text,fn] of tabs)nav.append(button(text,fn,page.section===text?'active':''));
+ page.fn();window.scrollTo(0,0);
+}
+document.querySelector('#brand').onclick=home;
+function intro(name,sub){
+ const line=div('flex intro',div('',el('span','eyebrow',stack.length?'Evidence explorer':'Infrastructure overview'),el('h1','',name),small(sub)));
+ if(stack.length)line.append(button('← Back',()=>render(stack.pop()),'back'));
+ else line.append(div('right',el('div','eyebrow','Collection window · UTC'),small(runs.length?time(s.FromUtc)+' → '+time(s.ToUtc):'No collections')));
+ main.append(line);
+}
+function assetLink(a){
+ const b=button(a.Id,()=>assetPage(a));
+ b.onmouseenter=()=>{
+  tip.textContent=label(a.Source)+' · '+a.Instance+'\n'+host(a)+'\n'+latest(a).filter(r=>r.name!=='inventory.hostname').map(r=>r.name+' · '+display(r)).join('\n');
+  tip.style.display='block';const p=b.getBoundingClientRect();
+  tip.style.left=Math.max(5,Math.min(p.left,innerWidth-tip.offsetWidth-10))+'px';
+  tip.style.top=Math.max(5,Math.min(p.bottom+6,innerHeight-tip.offsetHeight-10))+'px';
+ };
+ b.onmouseleave=()=>tip.style.display='none';return b;
+}
+const runLink=r=>button(time(r.completedAtUtc),()=>runPage(r));
+function bar(good,bad,total,c='fill'){
+ const track=div('track');
+ for(const [n,cls] of [[good,c],[bad,'loss']]){
+  const part=div(cls);part.style.width=(total?Math.max(0,Math.min(100,n/total*100)):0)+'%';track.append(part);
+ }
+ return track;
+}
+function reliability(){
+ const out=div('panel',title('Collection reliability'));
+ out.append(small('Successful / recorded targets · all sources'));
+ const times=[...new Set(runs.map(r=>r.completedAtUtc))].reverse();
+ for(const t of times){
+  const list=runs.filter(r=>r.completedAtUtc===t),sum=k=>list.reduce((n,r)=>n+r[k],0);
+  const good=sum('successfulCount'),total=sum('observedCount');
+  out.append(div('flex',button(time(t),()=>collectionPage(list,'Collections at '+time(t))),el('b','',good+' / '+total)),bar(good,total-good,total));
+ }
+ out.append(small('Green = successful · Red = failed · Coverage gaps appear in Collections.'));
+ return out;
+}
+function overview(){
+ intro('Overview','All history · Select a count to inspect the underlying records.');
+ if(!runs.length){main.append(panel('No collections yet',small('Publish a synthetic collection and export again.')));return}
+ const cards=div('grid'),signals=div('grid');
+ function card(name,count,caption,fn,color){
+  const b=button('',fn,'card');b.append(el('span','arrow','↗'),small(name),el('strong',color,count),small(caption));cards.append(b);
+ }
+ card('Observations',s.Observations,'All measurements',()=>observations(rows,'All observations'),'cyan');
+ card('Collection runs',s.Runs,sources.length+' sources',()=>collectionPage(runs),'');
+ card('Successful runs',s.Successful,'Status · ok',()=>collectionPage(runs.filter(r=>r.status==='ok'),'Successful runs'),'ok');
+ card('Incomplete runs',s.Incomplete,'Coverage shortfall',()=>collectionPage(runs.filter(r=>r.completeness==='incomplete'),'Incomplete runs'),'warn');
+ for(const [name,count,test,color] of [
+  ['Unavailable',s.Unavailable,r=>r.status==='unavailable','warn'],
+  ['CPU ≥ '+data.CpuThreshold+'%',s.HighCPU,r=>r.Signal==='HighCPU','bad'],
+  ['Patch failures',s.PatchFailure,r=>r.Signal==='PatchFailure','bad'],
+  ['Pending reboot',s.PendingReboot,r=>r.Signal==='PendingReboot','warn']]){
+  const list=rows.filter(test),b=button('',()=>observations(list,name),'card signal');
+  b.append(el('b',count?color:'muted',count),div('',name,small(list.filter(r=>r.Latest).length+' in latest runs')));signals.append(b);
+ }
+ const summary=div('panel',title('Source inventory'),small('Latest assets / historical assets · latest completion per instance'));
+ for(const x of sources){
+  const b=button('',()=>sourcePage(x),'source');
+  b.append(div('icon '+x.Source,label(x.Source).slice(0,2).toUpperCase()),div('',el('strong','',label(x.Source)),small([...new Set(x.LatestRuns.map(r=>time(r.completedAtUtc)))].join(' · '))),
+   div('right',el('strong','',x.LatestAssets+' / '+x.Assets),small('assets')),div('',...[...new Set(x.LatestRuns.map(r=>r.status))].map(pill)));
+  summary.append(b);
+ }
+ main.append(cards,signals,div('split',summary,reliability()));
+ if(s.Ambiguous)main.append(button(s.Ambiguous+' ambiguous observations · inspect conflicts',()=>observations(rows.filter(r=>r.Ambiguous),'Ambiguous observations')));
+ main.append(panel('Latest collections',runTable(runs.filter(r=>r.Latest))));
+ main.append(small('Indicators count measurements, not diagnoses. CPU uses an example threshold of '+data.CpuThreshold+'%. Conflicting measurements are excluded from CPU and patch indicators.'));
+}
+// Columns contain a label, a searchable sort key and an optional cell renderer.
+function table(items,columns,filters=[],tools=true){
+ const wrap=div(''),controls=div('tools'),search=el('input',''),count=small('');
+ search.placeholder='Search records';search.type='search';search.setAttribute('aria-label','Search records');
+ controls.append(search);
+ const tests=filters.map(([name,key])=>{
+  const select=el('select','');select.setAttribute('aria-label',name);select.add(new Option('All '+name,''));
+  for(const value of [...new Set(items.map(key))].sort())select.add(new Option(value,value));
+  controls.append(select);select.onchange=draw;return x=>!select.value||key(x)===select.value;
+ });
+ controls.append(count);
+ const head=el('tr',''),body=el('tbody',''),scroll=div('scroll',el('table','',el('thead','',head),body));
+ let order=-1,dir=1;
+ columns.forEach(([name],i)=>head.append(el('th','',button(name+' ↕',()=>{dir=i===order?-dir:1;order=i;draw()},''))));
+ function draw(){
+  const q=search.value.toLowerCase();
+  const selected=items.filter(x=>tests.every(f=>f(x))&&(!q||columns.some(c=>String(c[1](x)).toLowerCase().includes(q))));
+  if(order>=0){
+   const key=columns[order][1];
+   selected.sort((a,b)=>dir*String(key(a)).localeCompare(String(key(b)),'en',{numeric:true}));
+  }
+  count.textContent=selected.length+' of '+items.length;
+  body.replaceChildren();
+  for(const x of selected){
+   const tr=el('tr','');
+   for(const [,key,renderCell] of columns)tr.append(el('td','',(renderCell||key)(x)??'—'));
+   body.append(tr);
+  }
+  if(!selected.length){const td=el('td','empty','No matching records');td.colSpan=columns.length;body.append(el('tr','',td))}
+ }
+ search.oninput=draw;if(tools)wrap.append(controls);wrap.append(scroll);draw();return wrap;
+}
+const sourceCol=['Source',r=>label(r.source)],instanceCol=['Instance',r=>r.sourceInstance];
+const statusCol=['Status',r=>r.status,r=>pill(r.status)],completed=['Completed UTC',r=>r.completedAtUtc,runLink];
+function runTable(list,tools=false){
+ return table(list,[sourceCol,instanceCol,completed,['Expected',r=>r.expectedCount??'Unknown'],['Observed',r=>r.observedCount],
+ ['Successful',r=>r.successfulCount],['Failed',r=>r.failedCount],statusCol,['Coverage',r=>r.completeness,r=>pill(r.completeness)],
+ ['Reason',r=>r.reason],...(tools?[['Started UTC',r=>time(r.startedAtUtc)],['Run ID',r=>r.runId,r=>button(r.runId,()=>runPage(r))]]:[])],
+ [['sources',r=>label(r.source)],['statuses',r=>r.status],['coverage',r=>r.completeness]],tools);
+}
+function observationTable(list){
+ return table(list,[sourceCol,instanceCol,['Asset',r=>r.sourceAssetId,r=>assetLink(byAsset.get(r.AssetKey))],
+ ['Metric',r=>r.name],['Value',display,r=>el('span',r.Ambiguous?'warn':r.Signal?'bad':'',display(r))],
+ statusCol,['Quality',r=>r.quality],['Reason',r=>r.reason],['Observed UTC',r=>time(r.observedAtUtc)],
+ ['Collected UTC',r=>time(r.collectedAtUtc)],['Run ID',r=>r.runId,r=>button(r.runId,()=>runPage(byRun.get(r.runId)))],
+ ['Observation ID',r=>r.observationId]],[['sources',r=>label(r.source)],['metrics',r=>r.name],['statuses',r=>r.status],
+ ['periods',r=>r.Latest?'Latest':'Previous']]);
+}
+function observations(list,name){go(()=>{intro(name,'Measurement evidence · all timestamps in UTC');main.append(panel('Observations',observationTable(list)))})}
+function collectionPage(list,name='Collections'){go(()=>{
+ intro(name,'Select a completion time or run ID to investigate.');
+ main.append(panel('Collection runs',runTable(list,true)));
+},'Collections')}
+function runPage(r){go(()=>{
+ intro(label(r.source)+' collection',r.sourceInstance+' · '+time(r.startedAtUtc)+' → '+time(r.completedAtUtc));
+ main.append(panel('Run details',el('p','link',r.runId),small(r.scope+' · Collector '+r.collectorVersion+' · '+r.durationSeconds+' seconds'),runTable([r])),
+ panel('Associated observations',observationTable(rows.filter(x=>x.runId===r.runId))));
+},'Collections')}
+function sourcePage(x){go(()=>{
+ intro(label(x.Source),x.LatestAssets+' latest assets · '+x.Assets+' historical assets · '+x.Runs+' runs');
+ const list=assets.filter(a=>a.Source===x.Source);
+ const columns=[['Asset ID',a=>a.Id,assetLink],['Instance',a=>a.Instance],['Hostname',host]];
+ const metrics=[['OS','guest.os'],['Host','inventory.esxiHost'],['CPU','cpu.utilization'],['Pending reboot','patch.pendingReboot'],['Patch failed','patch.lastFailed'],['OS','endpoint.os'],['Patch state','patch.state']];
+ const names=new Set(rows.filter(r=>r.source===x.Source).map(r=>r.name));
+ const filters=[['instances',a=>a.Instance]];
+ for(const [name,key] of metrics){
+  if(!names.has(key))continue;
+  const value=a=>metric(latest(a),key);
+  columns.push([name,value]);
+  if(key!=='cpu.utilization')filters.push([name,value]);
+ }
+ const state=a=>[...new Set(latest(a).map(r=>byRun.get(r.runId).status))].join(' / ')||'No evidence';
+ columns.push(['Collection',state],['Latest collected',a=>[...new Set(latest(a).map(r=>time(r.collectedAtUtc)))].join(' / ')||'—']);
+ filters.push(['collection states',state],['indicators',a=>latest(a).some(r=>r.Ambiguous)?'Ambiguous':latest(a).some(r=>r.status==='unavailable')?'Unavailable':latest(a).some(r=>r.Signal)?'Flagged':'Other']);
+ main.append(panel('Inventory · latest run per instance',table(list,columns,filters)),
+ panel('Collection history',runTable(runs.filter(r=>r.source===x.Source),true)),
+ button('View historical observations →',()=>observations(rows.filter(r=>r.source===x.Source),label(x.Source)+' history')));
+},label(x.Source))}
+function assetPage(a){go(()=>{
+ const list=historyByKey.get(a.Key),ids=new Set(list.map(r=>r.runId));
+ intro(a.Id,label(a.Source)+' · '+a.Instance+' · Latest hostname: '+host(a));
+ main.append(panel('Latest evidence',observationTable(latest(a))));
+ const cpu=list.filter(r=>r.name==='cpu.utilization');
+ if(cpu.length){
+  const graph=panel('CPU history · collection time');
+  for(const r of cpu){
+   graph.append(div('flex',button(time(r.collectedAtUtc),()=>runPage(byRun.get(r.runId))),el('b',r.Signal?'warn':'',display(r))));
+   if(!r.Ambiguous&&r.status==='ok'&&typeof r.value==='number'&&r.unit==='percent')graph.append(bar(r.value,0,100,r.Signal?'hot':'cpu'));
+  }
+  graph.append(small('0–100% · Example threshold ≥ '+data.CpuThreshold+'% · No bar for unavailable or ambiguous readings.'));
+  main.append(graph);
+ }
+ main.append(panel('Measurement history',observationTable(list)),panel('Relevant collections',runTable(runs.filter(r=>ids.has(r.runId)),true)));
+},label(a.Source))}
+home();
+</script></body></html>
