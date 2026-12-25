@@ -20,7 +20,7 @@ Explorer.psm1 consumes only Get-GCHObservation and Get-GCHCollectionRun to build
 
 ## Open decisions
 
-Review draft promotion, reason vocabulary, unit definitions, clock skew policy, run lifecycle and canonical identity rules. SQL release and integration environment remain open. ADR-0001 establishes the provider boundary and integration gate.
+Review draft promotion, reason vocabulary, unit definitions, clock skew policy and canonical identity rules. The [P4.0 database design](sql-server-design.md) proposes a run lifecycle, exact value mapping and host matrix. Actual builds, clients and integration environments still require qualification.
 
 ## Provider plan
 
@@ -28,10 +28,12 @@ P3 shares one [storage interface](storage.md) across Memory and JSON. [ADR-0002]
 
 Future connectors could advertise supported scopes and measurements. A future MCP interface could expose discovery and analysis over authorized validated queries. Both would require separate design and access review. P3 contains neither integration.
 
-P4 will version SQL schema snapshots, ordered forward migrations and parameterized procedures together. Record applied versions and checksums, reject drift and test recovery on failure. Mock commands offline to check parameter types, values, timeouts and error propagation. Keep database types inside the adapter.
+P4.0 proposes one central GCHInfrastructure database with three infra tables. [ADR-0003](architecture-decisions/ADR-0003-central-sql-host.md) sets the hosting baseline. [ADR-0004](architecture-decisions/ADR-0004-snapshot-identity.md) retains global IDs and proposes closing each run at publication. That change needs separate approval and coordinated local-provider alignment, including continued access to historical ambiguity. [ADR-0005](architecture-decisions/ADR-0005-exact-measurements.md) preserves exact Decimal values with a coefficient and scale. Current contracts and provider behavior remain in effect.
+
+Future P4 stages will version SQL schema snapshots, ordered forward migrations and parameterized procedures together. Record applied versions and checksums, reject drift and test recovery on failure. Mock commands offline to check parameter types, values, timeouts and error propagation. Keep database types inside the adapter.
 
 ## P5 integration gate
 
-No SQL release is certified. Proposed baseline for review is SQL Server 2022 at compatibility level 160. Confirm target edition, build and compatibility level before integration. Defer installation until required and separately approved.
+No SQL release is certified. Test SQL Server 2019 (minimum), 2022 and 2025 (preferred hosts) at compatibility level 150 using the 2019 Standard feature set. Evaluate 2022 at 160 and 2025 at 170 separately. The central hosting floor is independent of future monitoring coverage. Never change existing application database levels. Defer installation until separately approved.
 
 Require explicit opt-in and an approved isolated non-production target. Fail a requested run before any connection if approval or target configuration is absent. Verify database identity before writes. Use scoped credentials supplied outside Git, disposable databases and synthetic fixtures. Test clean deployment, upgrades from supported versions, migration replay and drift rejection, procedure results, UTC and value round trips, constraints, transaction rollback and provider conformance. Clean up only run-owned resources. Record engine build, migration versions and results. Require passing real integration evidence before production deployment.

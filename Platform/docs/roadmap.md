@@ -5,7 +5,8 @@ must preserve the standalone behavior of existing operational modules.
 
 ## Approval status
 
-P0 through P3.1 passed independent acceptance. Later work requires separate approval.
+P0 through P3.1 passed independent acceptance. P4.0 is authorized for design
+and documentation only. P4.1 and later stages require separate approval.
 The existing contract versions remain unchanged.
 
 ## P0 — Foundation decisions
@@ -77,16 +78,31 @@ Follow-up backlog for separate review
 - Assess pagination or selective retrieval for larger histories.
 - Extend browser checks beyond Chrome.
 
-Before P4, decide whether runId must remain globally unique or be scoped by
-source and sourceInstance. Specify the implications for observation references,
-replay, migrations and database keys. P3.1 preserves the accepted global key.
+[ADR-0004](architecture-decisions/ADR-0004-snapshot-identity.md) proposes
+retaining the global run key. Review the tighter replay rules before implementation.
 
 ## P4 — SQL provider and database assets
 
-Implement the SQL Server provider, version-controlled schema definitions,
-migrations, and parameterized stored procedures. Use Pester mocks or injected
-command dependencies to test SQL command construction, parameter handling,
-error handling, and dependency behavior without establishing connections.
+### P4.0 — Architecture and database design
+
+Review the [relational model, provider semantics and compatibility matrix](sql-server-design.md).
+Approve or revise the proposed ADRs. Keep existing behavior until coordinated
+alignment is authorized. No executable database assets or connections.
+
+### P4.1 — Schema and migrations
+
+Version schema definitions, constraints, indexes, migration history and drift
+checks. Review preservation of existing evidence before tightening writes.
+
+### P4.2 — Stored procedures
+
+Define typed batch publication, atomic conflict handling, consistent reads,
+schema verification and least-privilege permissions.
+
+### P4.3 — PowerShell SQL Server provider
+
+Keep the four public storage commands. Test parameter binding, replay, errors
+and hydration with offline mocks on Windows PowerShell 5.1 and PowerShell 7.
 
 **Acceptance:** SQL-specific unit tests run without SQL Server; migrations
 record their version and integrity information; errors are surfaced rather
@@ -95,9 +111,11 @@ evidence.
 
 ## P5 — Approved SQL integration gate
 
-Add opt-in database integration tests for migrations, stored procedures,
-transactions, and provider conformance. Run only against an isolated,
-explicitly approved non-production database.
+Run opt-in migration, procedure, transaction, recovery and provider conformance
+tests on isolated approved SQL Server 2019, 2022 and 2025 hosts at level 150.
+Use one SQL Server 2019 Standard-compatible implementation. Prefer 2022 and
+2025 for deployment. Evaluate native 160 and 170 on isolated copies of the
+central database. Leave existing application database settings unchanged.
 
 **Acceptance:** real integration tests pass against the approved target before
 any production deployment. A missing or unapproved target fails closed; mock
